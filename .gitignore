@@ -1,7 +1,9 @@
 .venv/
 .graphify-venv/
 graphify-out/
+.env
 .env.local
+.env.production
 !.env.example
 __pycache__/
 *.py[cod]
