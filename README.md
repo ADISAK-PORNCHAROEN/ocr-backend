@@ -40,7 +40,7 @@ Read capabilities before accepting an upload: supported media types and limits c
 
 ## Docker and Portainer
 
-The Docker image runs one Uvicorn worker on container port `8000`. The Compose stack maps host port `5000` to it and binds to `127.0.0.1` by default. The API has no authentication, so keep it on loopback or an access-controlled private Docker network. A reverse proxy on the shared network can call `http://fastapi-backend:8000` directly.
+The Docker image runs one Uvicorn worker on container port `8000`. The Compose stack maps host port `8001` to it (`127.0.0.1:8001:8000`) and binds to `127.0.0.1` by default. The API has no authentication, so keep it on loopback or an access-controlled private Docker network. A reverse proxy on the shared network can call `http://fastapi-backend:8000` directly.
 
 Before deploying the stack in Portainer, create the shared Docker network and set `OCR_DOCKER_NETWORK` to its name. Add the active model, limit, queue, expiry and thread settings from `.env.example` as Portainer stack environment variables; Compose reads those variables and does not require or create a `.env` file. Compose sets the cache and temporary storage paths inside the container. Set `OCR_HOST_PORT` to change the host port. Keep `OCR_BIND_ADDRESS` at `127.0.0.1` unless the host port must be reachable elsewhere and that exposure is protected. This backend does not currently use database or Typhoon credentials.
 
