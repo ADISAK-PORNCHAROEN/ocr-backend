@@ -44,6 +44,8 @@ The Docker image runs one Uvicorn worker on container port `8000`. The Compose s
 
 Before deploying the stack in Portainer, create the shared Docker network and set `OCR_DOCKER_NETWORK` to its name. Add the active model, limit, queue, expiry and thread settings from `.env.example` as Portainer stack environment variables; Compose reads those variables and does not require or create a `.env` file. Compose sets the cache and temporary storage paths inside the container. Set `OCR_HOST_PORT` to change the host port. Keep `OCR_BIND_ADDRESS` at `127.0.0.1` unless the host port must be reachable elsewhere and that exposure is protected. This backend does not currently use database or Typhoon credentials.
 
+For deployment with Docker Compose on a local machine, create the ignored production env file with `.\scripts\prepare-production-env.ps1`. The script starts with `.env.example` defaults, imports matching supported OCR settings from `.env` when it exists, and skips unrelated variables. Ensure the external Docker network named by `OCR_DOCKER_NETWORK` exists; the default matches the network name in the deployment example. Change it if your network has another name, then start with `docker compose --env-file .env.production -f docker-compose.yml up --build -d`. If you add or change values in `.env` after creating `.env.production`, rerun the script with `-Force` to import them. The script will not overwrite an existing `.env.production` otherwise.
+
 The first OCR request downloads the pinned model. The named `model-cache` volume keeps that download across container replacement. Uploaded documents and OCR results remain in the container's temporary storage and are cleaned by the application lifecycle.
 
 ## API walkthrough

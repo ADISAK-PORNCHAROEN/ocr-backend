@@ -21,7 +21,7 @@
 
 Compose สำหรับ Portainer ให้ API ฟัง `0.0.0.0:8000` ภายใน container เพื่อให้ service อื่นบน external Docker network เดียวกันเรียกได้ ส่วนพอร์ตบน host bind ที่ `127.0.0.1:8001` เป็นค่าเริ่มต้นและปรับได้ผ่าน Portainer API ไม่มี authentication/authorization ดังนั้นทุก container บน network นั้นที่เข้าถึง API ได้สามารถเรียกอ่านและลบงานได้ ต้องใช้ network ส่วนตัวที่เชื่อถือได้ และอย่าเปิด host bind สู่อินเทอร์เน็ตโดยไม่มี access control เพิ่มเติม
 
-Compose รับ model, limits และค่าคิวจากตัวแปรใน Portainer; repository ไม่มีไฟล์ `.env` และ Docker build context จำกัดไว้ที่ Dockerfile, dependency lock/config และ source `app/` เท่านั้น Hugging Face model cache อยู่ใน named volume ส่วนเอกสาร upload, page images และ OCR artifacts อยู่ใน temporary storage ของ container ไม่เก็บใน volume ถาวร
+Compose รับ model, limits และค่าคิวจากตัวแปรใน Portainer หรือ `.env.production` สำหรับ local CLI deploy; `.env` และ `.env.production` ถูก ignore โดย Git ตัวช่วยสร้าง production env เริ่มจาก `.env.example` และนำเข้าเฉพาะคีย์ OCR/deployment ที่ Compose รู้จักจาก `.env` โดยข้ามคีย์อื่น Docker build context จำกัดไว้ที่ Dockerfile, dependency lock/config และ source `app/` เท่านั้น Hugging Face model cache อยู่ใน named volume ส่วนเอกสาร upload, page images และ OCR artifacts อยู่ใน temporary storage ของ container ไม่เก็บใน volume ถาวร
 
 เส้นทางตามแผน: `Frontend → HTTP API → บริการงาน → ตัวอ่านเอกสารและ OCR worker → ผลรายหน้า` API จัดการข้อมูลชั่วคราวและการลบ Frontend อ่านภาพและผลเพื่อแสดง แก้ และดาวน์โหลด
 
@@ -57,6 +57,10 @@ Compose รับ model, limits และค่าคิวจากตัวแ
 ### Incremental review: change default Docker host port (2026-11-28)
 
 Reviewed the port mapping and its README/security-model references. The host-side default is now `127.0.0.1:8001`, mapped to container port `8000`; the loopback bind and the internal Docker-network endpoint remain unchanged. This does not add network exposure by default. `OCR_BIND_ADDRESS` can still widen the host bind, so the unauthenticated API must remain behind access controls if that override is used. Compose configuration was checked for the default mapping; no application code or dependency changed.
+
+### Incremental review: ignored production environment import (2026-11-28)
+
+Reviewed `.gitignore`, `scripts/prepare-production-env.ps1`, Compose interpolation and the setup instructions. `.env` and `.env.production` are excluded from Git, and the import helper copies only known OCR/deployment keys; unrelated entries such as credentials for other services are skipped. Existing production files are not overwritten without the explicit `-Force` switch. Compose reads the generated file only when invoked with `--env-file .env.production`; the Portainer workflow continues to use stack variables. No `.env` source existed at review time, so the ignored local file was initialized from `.env.example` plus deployment defaults. An isolated source-file check confirmed matching values are imported while `SECRET_KEY` is skipped; Compose then resolved the expected host and container ports from the generated file. No secret values were displayed or added to the repository.
 
 ### Incremental review: Docker deployment configuration (2026-11-28)
 
