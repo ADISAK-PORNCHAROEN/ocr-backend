@@ -19,7 +19,7 @@
 
 ## ขอบเขตการ deploy ด้วย Docker
 
-Compose สำหรับ Portainer ให้ API ฟัง `0.0.0.0:8000` ภายใน container เพื่อให้ service อื่นบน external Docker network เดียวกันเรียกได้ ส่วนพอร์ตบน host bind ที่ `127.0.0.1:5000` เป็นค่าเริ่มต้นและปรับได้ผ่าน Portainer API ไม่มี authentication/authorization ดังนั้นทุก container บน network นั้นที่เข้าถึง API ได้สามารถเรียกอ่านและลบงานได้ ต้องใช้ network ส่วนตัวที่เชื่อถือได้ และอย่าเปิด host bind สู่อินเทอร์เน็ตโดยไม่มี access control เพิ่มเติม
+Compose สำหรับ Portainer ให้ API ฟัง `0.0.0.0:8000` ภายใน container เพื่อให้ service อื่นบน external Docker network เดียวกันเรียกได้ ส่วนพอร์ตบน host bind ที่ `127.0.0.1:8001` เป็นค่าเริ่มต้นและปรับได้ผ่าน Portainer API ไม่มี authentication/authorization ดังนั้นทุก container บน network นั้นที่เข้าถึง API ได้สามารถเรียกอ่านและลบงานได้ ต้องใช้ network ส่วนตัวที่เชื่อถือได้ และอย่าเปิด host bind สู่อินเทอร์เน็ตโดยไม่มี access control เพิ่มเติม
 
 Compose รับ model, limits และค่าคิวจากตัวแปรใน Portainer; repository ไม่มีไฟล์ `.env` และ Docker build context จำกัดไว้ที่ Dockerfile, dependency lock/config และ source `app/` เท่านั้น Hugging Face model cache อยู่ใน named volume ส่วนเอกสาร upload, page images และ OCR artifacts อยู่ใน temporary storage ของ container ไม่เก็บใน volume ถาวร
 
@@ -53,6 +53,10 @@ Compose รับ model, limits และค่าคิวจากตัวแ
 รายการนี้เป็นสถานการณ์สำหรับทบทวน ไม่ใช่ช่องโหว่ที่ยืนยันแล้ว Backend ไม่เปิด CORS หรือ authentication และให้ใช้เฉพาะ loopback. มีขีดจำกัด upload-byte/page-dimension/per-page-pixel/total-pixel/queue/retention แต่ไม่มี request หรือ inference timeout; BFF ใช้ route/method allow-list, mutation origin allow-list และ timeout 60 วินาที ไม่มีการตรวจ hash/signature ของ model artifact และ revision `v2.1.4` เป็น tag ที่เปลี่ยนปลายทางได้
 
 ## การทบทวนและหลักฐาน
+
+### Incremental review: change default Docker host port (2026-11-28)
+
+Reviewed the port mapping and its README/security-model references. The host-side default is now `127.0.0.1:8001`, mapped to container port `8000`; the loopback bind and the internal Docker-network endpoint remain unchanged. This does not add network exposure by default. `OCR_BIND_ADDRESS` can still widen the host bind, so the unauthenticated API must remain behind access controls if that override is used. Compose configuration was checked for the default mapping; no application code or dependency changed.
 
 ### Incremental review: Docker deployment configuration (2026-11-28)
 
